@@ -37,3 +37,7 @@ This test creates and activity and does nothing with it. The file also contains 
 ``` bash
 ./gradlew clean test
 ```
+
+As the number of files grow, test files also increases and it will be difficult to manage everything under a single directory. One approach to solve this problem is to group your classes into subdirectories. This also helps to maintain the source files better:
+
+<img src="https://raw.githubusercontent.com/multunus/android-sample-app/master/images/directory_structure.png" width="350">
