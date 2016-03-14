@@ -10,4 +10,39 @@ If you do not already have one, click on `Create New...` option and fill in the 
 
 You can also create keystore using `keytool` command. Read more about it here: [Generate Keys](https://docs.oracle.com/javase/tutorial/security/toolsign/step3.html).
 
-[to be continued..]
+#### Encrypt the Keystore File
+
+First, you need to encrypt the keystore file. You can use `openssl` (`sudo apt-get install openssl`) to encrypt the file as follows:
+
+``` bash
+openssl enc -in app/androidsample.jks -out app/androidsample.enc -e -aes256 -k "<key>"
+```
+
+assuming that the key file name is `androidsample.jks` and it resides in your `app` directory. Move the key file (`app/androidsample.jks`) out of the repository and commit the encrypted file ([app/androidsample.enc](https://github.com/multunus/android-sample-app/blob/master/app/androidsample.enc)).
+
+Add the signing configuration to `app/build.gradle`:
+
+``` gradle
+signingConfigs {
+  release {
+    try {
+      storeFile file(System.getenv("SAMPLE_KEY_FILE"))
+    }
+    catch (Exception ex) {}
+    keyAlias System.getenv("SAMPLE_KEY_ALIAS")
+    storePassword System.getenv("SAMPLE_STORE_PASSWORD")
+    keyPassword System.getenv("SAMPLE_KEY_PASSWORD")
+  }
+}
+
+buildTypes {
+  release {
+    ...
+    signingConfig signingConfigs.release
+  }
+}
+```
+
+Make sure to give all the values as environment variables, so that they are not exposed in the repository.
+
+[to be continued]
