@@ -41,3 +41,40 @@ This test creates and activity and does nothing with it. The file also contains 
 As the number of files grow, test files also increases and it will be difficult to manage everything under a single directory. One approach to solve this problem is to group your classes into subdirectories. This also helps to maintain the source files better:
 
 <img src="https://raw.githubusercontent.com/multunus/android-sample-app/master/images/directory_structure.png" width="350">
+
+#### Encrypt the Keystore File
+
+First, you need to encrypt the keystore file. You can use `openssl` (`sudo apt-get install openssl`) to encrypt the file as follows:
+
+``` bash
+openssl enc -in app/androidsample.jks -out app/androidsample.enc -e -aes256 -k "<key>"
+```
+
+assuming that the key file name is `androidsample.jks` and it resides in your `app` directory. Move the key file (`app/androidsample.jks`) out of the repository and commit the encrypted file ([app/androidsample.enc](https://github.com/multunus/android-sample-app/blob/master/app/androidsample.enc)).
+
+Add the signing configuration to `app/build.gradle`:
+
+``` gradle
+signingConfigs {
+  release {
+    try {
+      storeFile file(System.getenv("SAMPLE_KEY_FILE"))
+    }
+    catch (Exception ex) {}
+    keyAlias System.getenv("SAMPLE_KEY_ALIAS")
+    storePassword System.getenv("SAMPLE_STORE_PASSWORD")
+    keyPassword System.getenv("SAMPLE_KEY_PASSWORD")
+  }
+}
+
+buildTypes {
+  release {
+    ...
+    signingConfig signingConfigs.release
+  }
+}
+```
+
+Make sure to give all the values as environment variables, so that they are not exposed in the repository.
+
+[to be continued]
