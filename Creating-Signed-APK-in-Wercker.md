@@ -18,7 +18,7 @@ First, you need to encrypt the keystore file. You can use `openssl` (`sudo apt-g
 openssl enc -in app/androidsample.jks -out app/androidsample.enc -e -aes256 -k "<key>"
 ```
 
-assuming that the key file name is `androidsample.jks` and it resides in your `app` directory. Move the key file (`app/androidsample.jks`) out of the repository and commit the encrypted file ([app/androidsample.enc](https://github.com/multunus/android-sample-app/blob/master/app/androidsample.enc)).
+assuming that the key file name is `androidsample.jks` and it resides in your `app` directory. Move the key file (`app/androidsample.jks`) out of the repository and commit only the encrypted file ([app/androidsample.enc](https://github.com/multunus/android-sample-app/blob/master/app/androidsample.enc)).
 
 Add the signing configuration to `app/build.gradle`:
 
@@ -45,4 +45,12 @@ buildTypes {
 
 Make sure to give all the values as environment variables, so that they are not exposed in the repository.
 
-[to be continued]
+Now, add the key decryption step in [wercker.yml](https://github.com/multunus/android-sample-app/blob/master/wercker.yml):
+
+``` yaml
+- script:
+  name: decrypt key
+  code: openssl enc -in app/androidsample.enc -out app/androidsample.jks -d -aes256 -k $DECRYPTION_KEY
+```
+
+Don't forget to add all the required environment variables in wecker settings of your project.
